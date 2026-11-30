@@ -1,6 +1,7 @@
 package com.example.identification.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
@@ -18,6 +19,10 @@ public class UserModel {
 
     @NotBlank
     private String name;
+
+    @Email
+    @NotBlank
+    private String email;
 
     @NotBlank
     private String password;

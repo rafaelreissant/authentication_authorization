@@ -17,7 +17,6 @@ public class CustomUserDetailService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-
         UserModel userModel = userService.getByLogin(username);
 
         if (userModel == null){

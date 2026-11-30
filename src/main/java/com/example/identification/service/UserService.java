@@ -29,6 +29,8 @@ public class UserService {
         return userRepository.findByName(name);
     }
 
+    public UserModel getByEmail(String email){return  userRepository.findByEmail(email);}
+
     public UserModel getUserById(UUID uuid) {
         return userRepository.findById(uuid)
                 .orElseThrow(() -> new RuntimeException("User not found"));

@@ -1,0 +1,30 @@
+spring:
+    application:
+        name: identification
+
+    h2:
+        console:
+            enabled: true
+            path: /h2-console
+
+# Banco de dados
+    datasource:
+        url: jdbc:h2:mem:identification
+        driver-class-name: org.h2.Driver
+        username: sa
+        password:
+
+# JPA
+    jpa:
+        hibernate:
+            ddl-auto: update
+        show-sql: true
+
+#secure
+    security:
+        oauth2:
+            client:
+                registration:
+                    google:
+                        client-id: ${GOOGLE_CLIENT_ID}
+                        client-secret: ${GOOGLE_CLIENT_SECRET_ID}
