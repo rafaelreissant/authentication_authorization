@@ -12,6 +12,9 @@ import org.springframework.security.config.core.GrantedAuthorityDefaults;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -19,8 +22,10 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http,
-                                            SocialLoginSuccessHandler socialLoginSuccessHandler){
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            SocialLoginSuccessHandler socialLoginSuccessHandler,
+            JwtCustomAuthenticationFilter jwtCustomAuthenticationFilter){
         http
                 .authorizeHttpRequests(auth -> {
                 auth.requestMatchers("/h2-console/**").hasRole("ADMIN");
@@ -38,23 +43,30 @@ public class SecurityConfig {
                         .frameOptions(frame -> frame.sameOrigin())
 
         )
+                .addFilterAfter(jwtCustomAuthenticationFilter, BearerTokenAuthenticationFilter.class)
+                .oauth2ResourceServer(
+                        oauth2Rs ->
+                                oauth2Rs.jwt(Customizer.withDefaults()))
                 .formLogin(Customizer.withDefaults())
                 .httpBasic(Customizer.withDefaults())
                 .oauth2Login(oauth2 ->
                         oauth2.successHandler(socialLoginSuccessHandler));
 
+
         return http.build();
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder(){
-        return new BCryptPasswordEncoder();
+    public JwtAuthenticationConverter jwtAuthenticationConverter(){
+        var authoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        authoritiesConverter.setAuthorityPrefix("");
+
+        var converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+
+        return converter;
     }
 
-    //@Bean
-    public UserDetailsService userDetailsService(UserService userService) {
-        return new CustomUserDetailService(userService);
-    }
 
     @Bean
     public GrantedAuthorityDefaults grantedAuthorityDefaults(){
